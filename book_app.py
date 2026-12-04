@@ -86,6 +86,32 @@ def show_books(books, title):
     console.print(f"[dim]{len(books)} book(s)[/dim]")
 
 
+def handle_list(collection, args):
+    show_books(collection.list_books(), "Your collection")
+
+
+def handle_search(collection, args):
+    show_books(collection.search(args.query), "Search results")
+
+
+def handle_add(collection, args):
+    book = collection.add(args.title, args.author, args.year)
+    console.print(Text(f"Added: {book.title}", style="green"))
+
+
+def handle_remove(collection, args):
+    collection.remove(args.title)
+    console.print(Text(f"Removed: {args.title}", style="green"))
+
+
+COMMANDS = {
+    "list": handle_list,
+    "search": handle_search,
+    "add": handle_add,
+    "remove": handle_remove,
+}
+
+
 def main(argv=None):
     parser = create_parser()
     args = parser.parse_args(argv)
@@ -94,16 +120,7 @@ def main(argv=None):
         return 0
     try:
         collection = BookCollection(args.data)
-        if args.command == "list":
-            show_books(collection.list_books(), "Your collection")
-        elif args.command == "search":
-            show_books(collection.search(args.query), "Search results")
-        elif args.command == "add":
-            book = collection.add(args.title, args.author, args.year)
-            console.print(Text(f"Added: {book.title}", style="green"))
-        elif args.command == "remove":
-            collection.remove(args.title)
-            console.print(Text(f"Removed: {args.title}", style="green"))
+        COMMANDS[args.command](collection, args)
         return 0
     except InvalidBookError as exc:
         error_console.print(Text(f"Invalid book: {exc}", style="bold red"))

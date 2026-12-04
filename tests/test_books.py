@@ -20,6 +20,18 @@ def test_add_persists_a_book(tmp_path):
     )
 
 
+def test_search_matches_title_without_case_sensitivity(tmp_path):
+    collection = BookCollection(tmp_path / "books.json")
+    collection.add("Northbound Atlas", "Mara Vale", 2021)
+    collection.add("Northbound Atlas: Field Notes", "Mara Vale", 2024)
+    assert len(collection.search("northbound")) == 2
+    assert collection.search("not a title") == []
+
+
+def test_search_empty_collection(tmp_path):
+    assert BookCollection(tmp_path / "books.json").search("northbound") == []
+
+
 def test_remove_existing_book(tmp_path):
     path = tmp_path / "books.json"
     collection = BookCollection(path)

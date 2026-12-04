@@ -63,7 +63,8 @@ class BookCollection:
         return list(self.books)
 
     def search(self, query: str) -> List[Book]:
-        return [book for book in self.books if query in book.title]
+        query = query.casefold()
+        return [book for book in self.books if query in book.title.casefold()]
 
     def add(self, title: str, author: str, year: int) -> Book:
         if not isinstance(title, str) or not isinstance(author, str):
