@@ -1,0 +1,16 @@
+"""Intentionally vulnerable training fixture. Use only in an isolated demo."""
+
+import argparse
+from pathlib import Path
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Preview an export by name.")
+    parser.add_argument("name")
+    args = parser.parse_args()
+    export_path = Path("exports") / args.name
+    print(export_path.read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    main()

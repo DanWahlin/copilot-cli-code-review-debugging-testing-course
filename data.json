@@ -1,0 +1,26 @@
+[
+  {
+    "title": "Northbound Atlas",
+    "author": "Mara Vale",
+    "year": 2021,
+    "read": false
+  },
+  {
+    "title": "The Quiet Observatory",
+    "author": "Ilan Rivers",
+    "year": 2019,
+    "read": true
+  },
+  {
+    "title": "The Cartographer's Lantern",
+    "author": "Nia Solis",
+    "year": 2023,
+    "read": false
+  },
+  {
+    "title": "Northbound Atlas: Field Notes",
+    "author": "Mara Vale",
+    "year": 2024,
+    "read": false
+  }
+]
