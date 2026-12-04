@@ -11,7 +11,7 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-from books import BookCollection, CollectionError
+from books import BookCollection, CollectionError, InvalidBookError
 
 
 ROOT = Path(__file__).resolve().parent
@@ -105,6 +105,9 @@ def main(argv=None):
             collection.remove(args.title)
             console.print(Text(f"Removed: {args.title}", style="green"))
         return 0
+    except InvalidBookError as exc:
+        error_console.print(Text(f"Invalid book: {exc}", style="bold red"))
+        return 1
     except CollectionError as exc:
         error_console.print(Text(f"Collection error: {exc}", style="bold red"))
         return 1

@@ -1,8 +1,9 @@
 import json
+from datetime import date
 
 import pytest
 
-from books import BookCollection, CollectionError
+from books import BookCollection, CollectionError, InvalidBookError
 
 
 def test_missing_collection_starts_empty(tmp_path):
@@ -38,6 +39,22 @@ def test_failed_save_does_not_change_collection(tmp_path, monkeypatch):
         collection.add("Northbound Atlas", "Mara Vale", 2021)
     assert collection.list_books() == []
     assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize(
+    "title,author,year",
+    [("", "Mara Vale", 2021), ("Title", "  ", 2021), ("Title", "Author", 0),
+     (None, "Author", 2021), (b"Title", "Author", 2021),
+     ("Title", "Author", True), ("Title", "Author", 2021.5),
+     ("Title", "Author", float("nan")),
+     ("Title", "Author", date.today().year + 1)],
+)
+def test_add_rejects_invalid_book(tmp_path, title, author, year):
+    collection = BookCollection(tmp_path / "books.json")
+    with pytest.raises(InvalidBookError):
+        collection.add(title, author, year)
+    assert collection.list_books() == []
+    assert not collection.path.exists()
 
 
 @pytest.mark.parametrize("data", ["{", json.dumps({"title": "not a list"})])

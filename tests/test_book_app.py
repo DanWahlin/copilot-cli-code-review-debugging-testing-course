@@ -23,3 +23,10 @@ def test_corrupt_file_returns_error(tmp_path, capsys):
     path.write_text("{", encoding="utf-8")
     assert book_app.main(["--data", str(path), "list"]) == 1
     assert "Collection error" in capsys.readouterr().err
+
+
+def test_invalid_book_reports_error(tmp_path, capsys):
+    path = tmp_path / "books.json"
+    assert book_app.main(["--data", str(path), "add", "", "Mara Vale", "2021"]) == 1
+    assert "must not be blank" in capsys.readouterr().err
+    assert not path.exists()
