@@ -84,9 +84,9 @@ files or commit it as application code. It contains no credentials.
 ## Module 4: issue and PR
 
 From `m4-start`, the `remove` command reports success even for a missing title.
-Find the issue based on `remove-issue.md` and use its actual number. A fork
-does not copy issues, so enable issues on your fork and create your own issue
-from that file if you want to practice in your own repository.
+Find a matching issue or create one from `remove-issue.md` in your repository,
+then use its actual number. A fork does not copy issues, so enable issues on
+your fork if you want to practice in your own repository.
 
 Ask Copilot to inspect the issue, fix the behavior, and add tests for found and
 missing titles. Run pytest and `/review`. Ask for a conventional commit message,
