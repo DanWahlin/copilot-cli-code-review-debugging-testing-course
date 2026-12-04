@@ -66,6 +66,15 @@ def test_remove_command_removes_existing_book(tmp_path, capsys):
     assert json.loads(path.read_text(encoding="utf-8")) == []
 
 
+def test_remove_command_reports_missing_title(tmp_path, capsys):
+    path = tmp_path / "books.json"
+    original = json.dumps([{"title": "Northbound Atlas", "author": "Mara Vale", "year": 2021}])
+    path.write_text(original, encoding="utf-8")
+    assert book_app.main(["--data", str(path), "remove", "Not in the collection"]) == 1
+    assert "not found" in capsys.readouterr().err.lower()
+    assert path.read_text(encoding="utf-8") == original
+
+
 def test_unknown_command_returns_usage_error():
     with pytest.raises(SystemExit) as exc:
         book_app.main(["not-a-command"])

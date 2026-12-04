@@ -88,20 +88,26 @@ def show_books(books, title):
 
 def handle_list(collection, args):
     show_books(collection.list_books(), "Your collection")
+    return 0
 
 
 def handle_search(collection, args):
     show_books(collection.search(args.query), "Search results")
+    return 0
 
 
 def handle_add(collection, args):
     book = collection.add(args.title, args.author, args.year)
     console.print(Text(f"Added: {book.title}", style="green"))
+    return 0
 
 
 def handle_remove(collection, args):
-    collection.remove(args.title)
+    if not collection.remove(args.title):
+        error_console.print(Text(f"Book not found: {args.title}", style="yellow"))
+        return 1
     console.print(Text(f"Removed: {args.title}", style="green"))
+    return 0
 
 
 COMMANDS = {
@@ -120,8 +126,7 @@ def main(argv=None):
         return 0
     try:
         collection = BookCollection(args.data)
-        COMMANDS[args.command](collection, args)
-        return 0
+        return COMMANDS[args.command](collection, args)
     except InvalidBookError as exc:
         error_console.print(Text(f"Invalid book: {exc}", style="bold red"))
         return 1
