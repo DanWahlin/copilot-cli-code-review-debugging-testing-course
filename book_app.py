@@ -7,7 +7,7 @@ from pathlib import Path
 
 from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
 
-from books import BookCollection, CollectionError
+from books import BookCollection, CollectionError, InvalidBookError
 
 
 ROOT = Path(__file__).resolve().parent
@@ -20,11 +20,15 @@ def add_book(collection):
         flash("Enter a valid publication year.", "error")
         return
 
-    book = collection.add(
-        request.form.get("title", ""),
-        request.form.get("author", ""),
-        year,
-    )
+    try:
+        book = collection.add(
+            request.form.get("title", ""),
+            request.form.get("author", ""),
+            year,
+        )
+    except InvalidBookError as exc:
+        flash(str(exc), "error")
+        return
     flash(f"{book.title} was added to your collection.", "success")
 
 
