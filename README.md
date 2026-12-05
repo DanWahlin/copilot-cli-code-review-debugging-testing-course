@@ -8,6 +8,25 @@ collection in JSON and uses fictional titles and authors.
 > **Training project:** The starting version contains deliberate defects.
 > Run it locally for the exercises, not in production.
 
+## Known defects
+
+The default branch and `m1-start` include these intentional defects:
+
+- **Book validation (Module 1):** A title or author made only of spaces is
+  saved as blank. The server also accepts out-of-range publication years if
+  a request bypasses the browser's checks.
+- **Title search (Module 2):** Search is case-sensitive. With the sample data,
+  `Atlas` returns two books, but `atlas` returns none.
+- **Removal message (Module 4):** If you open the collection in two tabs and
+  remove the same book in each tab, the second tab reports success even
+  though the book is already gone.
+
+The [exercise checkpoints](#exercise-checkpoints) fix these defects in
+stages. The Module 3
+[security exercise](exercises/instructor-guide.md#module-3-team-standards-and-security)
+uses a separate training file that can read files outside its intended folder.
+The running app does not use this file.
+
 ## Get started
 
 Clone the repository and create a virtual environment. Python 3.9 or later is
