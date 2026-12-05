@@ -80,6 +80,35 @@ def test_remove_book_updates_collection(library):
     ]
 
 
+def test_stale_removal_reports_that_the_book_is_missing(library):
+    first_client, path = library
+    second_client = first_client.application.test_client()
+    book_id = BookCollection(path).list_books()[0].id
+    tokens = []
+    for client in (first_client, second_client):
+        client.get("/")
+        with client.session_transaction() as state:
+            tokens.append(state["csrf_token"])
+
+    responses = []
+    for client, token in zip((first_client, second_client), tokens):
+        responses.append(client.post(
+            "/books",
+            data={
+                "csrf_token": token,
+                "action": "remove",
+                "title": "Northbound Atlas",
+                "book_id": book_id,
+            },
+            follow_redirects=True,
+        ))
+
+    assert b"Northbound Atlas was removed from your collection." in responses[0].data
+    assert b"That book is no longer in your collection." in responses[1].data
+    assert b"Northbound Atlas was removed" not in responses[1].data
+    assert [book.title for book in BookCollection(path).list_books()] == ["The Quiet Observatory"]
+
+
 def test_reading_status_can_be_changed(library):
     client, path = library
     book_id = BookCollection(path).list_books()[0].id
