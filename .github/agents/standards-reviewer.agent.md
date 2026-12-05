@@ -1,5 +1,5 @@
 ---
-description: Reviews Python changes against the Shelfmark team's standards.
+description: Reviews Python changes against the BookApp team's standards.
 tools: ["read", "search"]
 ---
 

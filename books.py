@@ -1,4 +1,4 @@
-"""Persistence and operations for the Shelfmark book collection."""
+"""Persistence and operations for the BookApp book collection."""
 
 import json
 import os

@@ -21,14 +21,14 @@ error_console = Console(stderr=True)
 
 def create_parser():
     parser = argparse.ArgumentParser(
-        prog="shelfmark",
+        prog="BookApp",
         description="A clear view of your reading list.",
         epilog="Use a command followed by --help for its options.",
     )
     parser.add_argument(
         "--data",
         type=Path,
-        default=Path(os.environ.get("SHELFMARK_DATA", ROOT / "data.json")),
+        default=Path(os.environ.get("BOOKAPP_DATA", ROOT / "data.json")),
         help="collection JSON file (default: bundled sample data)",
     )
     commands = parser.add_subparsers(dest="command")
@@ -49,7 +49,7 @@ def show_welcome():
         Panel(
             "[bold]Your reading list, in one place.[/bold]\n"
             "[dim]Browse your collection or search for a title.[/dim]",
-            title="[bold cyan]SHELFMARK[/bold cyan]",
+            title="[bold cyan]BookApp[/bold cyan]",
             subtitle="[dim]A book collection for the terminal[/dim]",
             border_style="cyan",
             padding=(1, 2),

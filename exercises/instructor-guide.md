@@ -1,6 +1,6 @@
 # Instructor demo guide
 
-Shelfmark deliberately contains defects. The exercises use fictional data and
+BookApp deliberately contains defects. The exercises use fictional data and
 local files. Do not use the training fixture as application code.
 
 ## Course sequence
@@ -19,8 +19,8 @@ Use an isolated Git worktree for each recording. For example, from the
 repository root:
 
 ```shell
-git worktree add -b demo-m2 ../shelfmark-m2 m2-start
-cd ../shelfmark-m2
+git worktree add -b demo-m2 ../bookapp-m2 m2-start
+cd ../bookapp-m2
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip

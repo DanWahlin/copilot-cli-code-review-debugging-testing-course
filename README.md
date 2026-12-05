@@ -1,6 +1,6 @@
-# Shelfmark: Copilot CLI course app
+# BookApp: Copilot CLI course app
 
-Shelfmark is a Python terminal app for the course **GitHub Copilot CLI: Code
+BookApp is a Python terminal app for the course **GitHub Copilot CLI: Code
 Review, Debugging, and Testing**. Use it to practice reviewing changes, tracing
 bugs, writing tests, and working with issues and pull requests. The app stores
 a book collection in JSON and uses fictional titles and authors.
@@ -38,7 +38,7 @@ python book_app.py --data "$WORK_DIR/books.json" add "A Sample Title" "A Sample 
 python book_app.py --data "$WORK_DIR/books.json" list
 ```
 
-You can also set `SHELFMARK_DATA` to a data file. If the file does not exist,
+You can also set `BOOKAPP_DATA` to a data file. If the file does not exist,
 the collection starts empty. Invalid JSON and file access errors are reported.
 The exercises and recording instructions are in
 [`exercises/instructor-guide.md`](exercises/instructor-guide.md).

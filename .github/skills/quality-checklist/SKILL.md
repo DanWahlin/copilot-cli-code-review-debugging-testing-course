@@ -1,6 +1,6 @@
 ---
 name: quality-checklist
-description: Review Shelfmark changes against the team's Python, error handling, and regression test standards.
+description: Review BookApp changes against the team's Python, error handling, and regression test standards.
 ---
 
 # Quality checklist
