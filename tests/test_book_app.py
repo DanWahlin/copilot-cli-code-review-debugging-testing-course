@@ -157,3 +157,12 @@ def test_invalid_collection_is_reported(library, caplog):
     assert response.status_code == 500
     assert b"We could not open or save your collection." in response.data
     assert "Collection error" in caplog.text
+
+
+def test_sort_by_title_orders_books(library):
+    client, path = library
+    books = json.loads(path.read_text(encoding="utf-8"))
+    path.write_text(json.dumps(books[::-1]), encoding="utf-8")
+    response = client.get("/", query_string={"sort": "title"})
+    page = response.data.decode()
+    assert page.index("<h3>Northbound Atlas</h3>") < page.index("<h3>The Quiet Observatory</h3>")

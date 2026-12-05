@@ -15,6 +15,9 @@ The default branch and `m1-start` include these intentional defects:
 - **Book validation (Module 1):** A title or author made only of spaces is
   saved as blank. The server also accepts out-of-range publication years if
   a request bypasses the browser's checks.
+- **Sort by author (Module 2):** Selecting **Author** in **Sort by** shows an
+  `Internal Server Error` page. The server terminal shows a `KeyError: 'author'`
+  traceback.
 - **Title search (Module 2):** Search is case-sensitive. With the sample data,
   `Atlas` returns two books, but `atlas` returns none.
 - **Removal message (Module 4):** If you open the collection in two tabs and
@@ -77,8 +80,8 @@ python -m pytest
 
 ## Use the app
 
-Search book titles, add a book, change its reading status, or remove it from the
-collection. The exercises and recording instructions are in
+Search book titles, sort the collection, add a book, change its reading status,
+or remove it from the collection. The exercises and recording instructions are in
 [`exercises/instructor-guide.md`](exercises/instructor-guide.md).
 
 ## Team customizations

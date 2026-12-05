@@ -6,7 +6,7 @@ import tempfile
 import uuid
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
-from typing import List
+from typing import Callable, Dict, List
 
 
 @dataclass
@@ -103,3 +103,14 @@ class BookCollection:
                 self.books = updated
                 return True
         return False
+
+
+SORTERS: Dict[str, Callable[[List[Book]], List[Book]]] = {
+    "added": lambda books: list(books),
+    "title": lambda books: sorted(books, key=lambda book: book.title.casefold()),
+    "newest": lambda books: sorted(books, key=lambda book: book.year, reverse=True),
+}
+
+
+def sort_books(books: List[Book], order: str) -> List[Book]:
+    return SORTERS[order](books)
