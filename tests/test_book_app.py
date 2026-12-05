@@ -80,6 +80,64 @@ def test_remove_book_updates_collection(library):
     ]
 
 
+def test_stale_tab_removing_an_already_removed_book_reports_it_is_missing(library):
+    from html.parser import HTMLParser
+
+    class FormParser(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.forms = []
+            self.form = None
+
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            if tag == "form":
+                self.form = (attrs, {})
+            elif tag == "input" and self.form is not None and attrs.get("type") == "hidden":
+                self.form[1][attrs["name"]] = attrs.get("value", "")
+
+        def handle_endtag(self, tag):
+            if tag == "form" and self.form is not None:
+                self.forms.append(self.form)
+                self.form = None
+
+    def removal_form(response):
+        assert response.status_code == 200
+        parser = FormParser()
+        parser.feed(response.get_data(as_text=True))
+        matches = [
+            (attrs, fields)
+            for attrs, fields in parser.forms
+            if fields.get("action") == "remove" and fields.get("title") == "Northbound Atlas"
+        ]
+        assert len(matches) == 1
+        attrs, fields = matches[0]
+        assert attrs.get("method", "get").lower() == "post"
+        return attrs["action"], fields
+
+    client, path = library
+    stale_client = client.application.test_client()
+    first_page = client.get("/")
+    stale_page = stale_client.get("/")
+    first_action, first_form = removal_form(first_page)
+    stale_action, stale_form = removal_form(stale_page)
+    assert first_form["book_id"] == stale_form["book_id"]
+
+    first = client.post(first_action, data=first_form, follow_redirects=True)
+    assert b"Northbound Atlas was removed from your collection." in first.data
+    after_first_removal = path.read_text(encoding="utf-8")
+    assert [book["title"] for book in json.loads(after_first_removal)] == [
+        "The Quiet Observatory"
+    ]
+
+    stale = stale_client.post(stale_action, data=stale_form, follow_redirects=True)
+
+    assert stale.status_code == 200
+    assert b"That book is no longer in your collection." in stale.data
+    assert b"Northbound Atlas was removed from your collection." not in stale.data
+    assert path.read_text(encoding="utf-8") == after_first_removal
+
+
 def test_reading_status_can_be_changed(library):
     client, path = library
     book_id = BookCollection(path).list_books()[0].id

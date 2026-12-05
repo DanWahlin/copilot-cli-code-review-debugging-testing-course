@@ -32,10 +32,12 @@ def add_book(collection):
     flash(f"{book.title} was added to your collection.", "success")
 
 
-def remove_book(collection):
+def remove_book(collection: BookCollection) -> None:
     title = request.form.get("title", "")
-    collection.remove(request.form.get("book_id", ""))
-    flash(f"{title} was removed from your collection.", "success")
+    if collection.remove(request.form.get("book_id", "")):
+        flash(f"{title} was removed from your collection.", "success")
+    else:
+        flash("That book is no longer in your collection.", "error")
 
 
 def update_reading_status(collection):
