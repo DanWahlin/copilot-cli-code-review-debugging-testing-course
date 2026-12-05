@@ -11,6 +11,14 @@ def test_missing_collection_starts_empty(tmp_path):
     assert collection.list_books() == []
 
 
+def test_search_matches_title_ignoring_case(tmp_path):
+    collection = BookCollection(tmp_path / "books.json")
+    collection.add("Stra\u00dfe Atlas", "An Author", 2021)
+    collection.add("Another Book", "An Author", 2020)
+    assert [book.title for book in collection.search("STRASSE")] == ["Stra\u00dfe Atlas"]
+    assert collection.search("missing") == []
+
+
 def test_add_persists_a_book(tmp_path):
     path = tmp_path / "books.json"
     BookCollection(path).add("Northbound Atlas", "Mara Vale", 2021)
