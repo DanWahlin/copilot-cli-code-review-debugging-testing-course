@@ -174,3 +174,27 @@ def test_sort_by_title_orders_books(library):
     response = client.get("/", query_string={"sort": "title"})
     page = response.data.decode()
     assert page.index("<h3>Northbound Atlas</h3>") < page.index("<h3>The Quiet Observatory</h3>")
+
+
+@pytest.mark.parametrize(
+    ("order", "expected"),
+    [
+        ("added", ["Northbound Atlas", "The Quiet Observatory", "Atlas of Small Rivers"]),
+        ("title", ["Atlas of Small Rivers", "Northbound Atlas", "The Quiet Observatory"]),
+        ("author", ["The Quiet Observatory", "Atlas of Small Rivers", "Northbound Atlas"]),
+        ("newest", ["Northbound Atlas", "The Quiet Observatory", "Atlas of Small Rivers"]),
+        ("unknown", ["Northbound Atlas", "The Quiet Observatory", "Atlas of Small Rivers"]),
+    ],
+)
+def test_every_sort_option_orders_books(library, order, expected):
+    client, path = library
+    books = json.loads(path.read_text(encoding="utf-8"))
+    books.append({"title": "Atlas of Small Rivers", "author": "June Park", "year": 2008})
+    path.write_text(json.dumps(books), encoding="utf-8")
+
+    response = client.get("/", query_string={"sort": order})
+
+    assert response.status_code == 200
+    page = response.data.decode()
+    positions = [page.index(f"<h3>{title}</h3>") for title in expected]
+    assert positions == sorted(positions)

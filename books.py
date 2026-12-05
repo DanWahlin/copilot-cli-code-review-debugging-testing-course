@@ -119,12 +119,17 @@ class BookCollection:
         return False
 
 
+DEFAULT_SORT = "added"
+
 SORTERS: Dict[str, Callable[[List[Book]], List[Book]]] = {
     "added": lambda books: list(books),
     "title": lambda books: sorted(books, key=lambda book: book.title.casefold()),
+    "author": lambda books: sorted(
+        books, key=lambda book: (book.author.casefold(), book.title.casefold())
+    ),
     "newest": lambda books: sorted(books, key=lambda book: book.year, reverse=True),
 }
 
 
 def sort_books(books: List[Book], order: str) -> List[Book]:
-    return SORTERS[order](books)
+    return SORTERS.get(order, SORTERS[DEFAULT_SORT])(books)

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
 
-from books import BookCollection, CollectionError, InvalidBookError, sort_books
+from books import DEFAULT_SORT, SORTERS, BookCollection, CollectionError, InvalidBookError, sort_books
 
 
 ROOT = Path(__file__).resolve().parent
@@ -65,7 +65,9 @@ def create_app(config=None):
         all_books = collection.list_books()
         query = request.args.get("q", "").strip()
         books = collection.search(query) if query else all_books
-        order = request.args.get("sort", "added")
+        order = request.args.get("sort", DEFAULT_SORT)
+        if order not in SORTERS:
+            order = DEFAULT_SORT
         books = sort_books(books, order)
         read_count = sum(book.read for book in all_books)
         if "csrf_token" not in session:
