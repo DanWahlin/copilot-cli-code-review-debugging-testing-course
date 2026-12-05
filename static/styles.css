@@ -242,6 +242,37 @@ main { max-width: 1450px; margin: 0 auto; }
 .collection-heading h2 { margin: 9px 0 0; font-family: var(--serif); font-size: 31px; font-weight: 400; letter-spacing: -.045em; }
 .collection-heading h2 span { display: inline-block; margin-left: 5px; padding: 4px 7px; border-radius: 6px; background: #e8eee6; color: #526a58; font-family: var(--sans); font-size: 10px; font-weight: 700; letter-spacing: 0; vertical-align: middle; }
 
+.collection-tools { display: flex; align-items: center; gap: 10px; }
+.sort {
+  display: flex;
+  height: 45px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px 0 13px;
+  border: 1px solid #e1e8df;
+  border-radius: 9px;
+  background: #fff;
+}
+.sort label { color: #64766a; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.sort select {
+  height: 30px;
+  padding: 0 26px 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: #edf2eb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m7 10 5 5 5-5' stroke='%235d7a67' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 6px center / 14px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  appearance: none;
+  cursor: pointer;
+}
+.sort select:hover { background-color: #dfeadf; }
+.sort:focus-within { outline: 3px solid #cf7c5c; outline-offset: 2px; }
+.sort select:focus { outline: 0; }
+.sort-apply { height: 30px; padding: 0 10px; border: 0; border-radius: 6px; background: #edf2eb; color: #315d49; font-size: 12px; font-weight: 700; }
+.js .sort-apply { display: none; }
+
 .search {
   display: flex;
   width: min(310px, 100%);
@@ -342,6 +373,8 @@ main { max-width: 1450px; margin: 0 auto; }
   .stat div span { font-size: 10px; }
   .collection { padding-top: 40px; }
   .collection-heading { align-items: stretch; flex-direction: column; gap: 18px; }
+  .collection-tools { flex-direction: column-reverse; align-items: stretch; }
+  .sort { justify-content: space-between; }
   .search { width: 100%; }
   .book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .book-cover { min-height: 190px; }

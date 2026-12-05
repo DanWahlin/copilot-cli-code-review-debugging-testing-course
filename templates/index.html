@@ -6,6 +6,7 @@
   <meta name="description" content="A quiet space to organize your book collection.">
   <title>My collection | BookApp</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script>document.documentElement.classList.add("js");</script>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
@@ -111,7 +112,19 @@
               <p class="section-eyebrow">THE BOOKSHELF</p>
               <h2 id="collection-title">Your collection <span>{{ total_count }}</span></h2>
             </div>
+            <div class="collection-tools">
+            <form class="sort" action="{{ url_for('index') }}" method="get" data-auto-submit>
+              {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+              <label for="sort">Sort by</label>
+              <select id="sort" name="sort">
+                {% for value, label in [("added", "Date added"), ("title", "Title"), ("author", "Author"), ("newest", "Newest first")] %}
+                  <option value="{{ value }}"{% if order == value %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <button class="sort-apply" type="submit">Apply</button>
+            </form>
             <form class="search" action="{{ url_for('index') }}" method="get" role="search">
+              {% if order != "added" %}<input type="hidden" name="sort" value="{{ order }}">{% endif %}
               <label class="sr-only" for="search">Search book titles</label>
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="m15 15 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
               <input id="search" name="q" type="search" value="{{ query }}" placeholder="Search titles...">
@@ -119,6 +132,7 @@
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </button>
             </form>
+            </div>
           </div>
 
           {% if query %}

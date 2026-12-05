@@ -9,9 +9,9 @@ This repository provides the following Git tags:
 
 | Tag | State |
 |---|---|
-| `m1-start` | Initial app: validation, case-sensitive search, and remove-message defects |
-| `m2-start` | Module 1 validation fix; search and remove defects remain |
-| `m3-start` | Search fixed, tests expanded, and book action dispatch refactored |
+| `m1-start` | Initial app: validation, author sort crash, case-sensitive search, and remove-message defects |
+| `m2-start` | Module 1 validation fix; sort, search, and remove defects remain |
+| `m3-start` | Sort and search fixed, tests expanded, and book action dispatch refactored |
 | `m4-start` | Same app as Module 3; ready for the issue and pull request |
 | `m4-finish` | Example fix and regression test for the missing-title issue |
 
@@ -49,14 +49,22 @@ finding will appear. The main agent or a human decides how to respond.
 
 ## Module 2: debug, test, refactor
 
-From `m2-start`, search for `Northbound` in the web app, then search for
-`northbound`. The first search returns two books; the lowercase search returns
-none. Ask Copilot to trace `@book_app.py` into `@books.py` and fix the
-case-sensitive comparison. Verify both searches again in the browser.
+From `m2-start`, select **Author** in **Sort by**. The browser shows
+`Internal Server Error`, and the server terminal shows a `KeyError: 'author'`
+traceback. Paste the traceback into Copilot with `@book_app.py`,
+`@books.py`, and `@templates/index.html`. Ask it to find the root cause and
+fix the sort. Verify every sort option in the browser.
 
-Generate pytest tests for the fix and for book action handling in
-`book_app.py`. Include matching and nonmatching searches, empty collections,
-corrupt data, and action error handling. Run the tests before replacing the
+Next, search for `Northbound` in the web app, then search for `northbound`.
+The first search returns two books; the lowercase search returns none. This
+defect has no error, so describe the expected and actual results. Ask Copilot
+to trace `@book_app.py` into `@books.py` and fix the case-sensitive
+comparison. Verify both searches again in the browser.
+
+Generate pytest tests for the fixes and for book action handling in
+`book_app.py`. Include every sort option and an unknown sort value, matching
+and nonmatching searches, empty collections, corrupt data, and action error
+handling. Run the tests before replacing the
 `if`/`elif` action selection with a dispatch table. Run them again after the
 refactor. Stop and investigate any failure.
 
