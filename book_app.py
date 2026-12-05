@@ -93,15 +93,15 @@ def create_app(config=None):
             abort(400, "Invalid form submission. Refresh the page and try again.")
 
         collection = BookCollection(app.config["DATA_FILE"])
-        action = request.form.get("action")
-        if action == "add":
-            add_book(collection)
-        elif action == "remove":
-            remove_book(collection)
-        elif action == "toggle":
-            update_reading_status(collection)
-        else:
+        actions = {
+            "add": add_book,
+            "remove": remove_book,
+            "toggle": update_reading_status,
+        }
+        handler = actions.get(request.form.get("action"))
+        if handler is None:
             abort(400, "Unknown book action.")
+        handler(collection)
         return redirect(url_for("index"), code=303)
 
     @app.errorhandler(CollectionError)
