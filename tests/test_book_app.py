@@ -42,7 +42,7 @@ def test_homepage_shows_collection(library):
 
 def test_search_filters_the_collection(library):
     client, _ = library
-    response = client.get("/", query_string={"q": "Northbound"})
+    response = client.get("/", query_string={"q": "northbound"})
     assert b"Northbound Atlas" in response.data
     assert b"The Quiet Observatory" not in response.data
 
