@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A quiet space to organize your book collection.">
+  <title>My collection | BookApp</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 6.5c-2-2-5-2.3-8-1.6v12.3c3-.7 6-.4 8 1.6m0-12.3c2-2 5-2.3 8-1.6v12.3c-3-.7-6-.4-8 1.6m0-12.3v12.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy"><strong>BookApp</strong><small>YOUR READING SPACE</small></span>
+      </a>
+
+      <div class="sidebar-navigation">
+        <p class="sidebar-label">YOUR SPACE</p>
+        <a class="navigation-link" href="{{ url_for('index') }}" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4.5 5.5h6v6h-6zM13.5 5.5h6v6h-6zM4.5 14.5h6v6h-6zM13.5 14.5h6v6h-6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+          <span>My collection</span>
+          <span class="navigation-count">{{ total_count }}</span>
+        </a>
+      </div>
+
+      <div class="sidebar-card">
+        <span class="sidebar-card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.2 2.2M15.8 15.8 18 18M18 6l-2.2 2.2M8.2 15.8 6 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.4"/>
+          </svg>
+        </span>
+        <p>Good stories deserve a place to live.</p>
+        <span>A LITTLE SPACE FOR BOOKS</span>
+      </div>
+      <p class="sidebar-footer">A collection made for you.</p>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>YOUR LIBRARY</span><span aria-hidden="true">/</span><strong>Collection</strong></div>
+        <div class="topbar-note"><span aria-hidden="true"></span> A LITTLE SPACE FOR BOOKS</div>
+      </header>
+
+      <main id="main">
+        <section class="hero" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <p class="eyebrow"><span aria-hidden="true"></span> YOUR READING SPACE</p>
+            <h1 id="page-title">Every book has<br><em>a place here.</em></h1>
+            <p class="hero-description">Keep track of what you've read and what you can't wait to start.</p>
+          </div>
+
+          <details class="add-book">
+            <summary class="button button-primary">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              Add a book
+            </summary>
+            <form class="add-book-panel" action="{{ url_for('manage_books') }}" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="action" value="add">
+              <h2>Add a book</h2>
+              <p>Make a little room on your shelf.</p>
+              <label for="title">Title</label>
+              <input id="title" name="title" type="text" maxlength="120" required placeholder="e.g. Northbound Atlas">
+              <label for="author">Author</label>
+              <input id="author" name="author" type="text" maxlength="100" required placeholder="e.g. Mara Vale">
+              <label for="year">Publication year</label>
+              <input id="year" name="year" type="number" min="1" max="{{ current_year }}" required placeholder="e.g. 2021">
+              <button class="button button-primary add-submit" type="submit">Add to collection</button>
+            </form>
+          </details>
+        </section>
+
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+          <div class="notice notice--{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
+        {% endfor %}
+
+        <section class="stats" aria-label="Collection overview">
+          <div class="stat">
+            <span class="stat-icon stat-icon--sand" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 5.5h11.5A2.5 2.5 0 0 1 19 8v11H7.5A2.5 2.5 0 0 1 5 16.5v-11ZM5 16.5A2.5 2.5 0 0 1 7.5 14H19M8.5 8.5H15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div><strong>{{ "%02d"|format(total_count) }}</strong><span>Books in your collection</span></div>
+          </div>
+          <div class="stat">
+            <span class="stat-icon stat-icon--green" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4.5 4.5L19 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div><strong>{{ "%02d"|format(read_count) }}</strong><span>Books you've read</span></div>
+          </div>
+          <div class="stat">
+            <span class="stat-icon stat-icon--rose" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M7 4.5h10v15l-5-3-5 3v-15Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            </span>
+            <div><strong>{{ "%02d"|format(unread_count) }}</strong><span>Still to discover</span></div>
+          </div>
+        </section>
+
+        <section class="collection" aria-labelledby="collection-title">
+          <div class="collection-heading">
+            <div>
+              <p class="section-eyebrow">THE BOOKSHELF</p>
+              <h2 id="collection-title">Your collection <span>{{ total_count }}</span></h2>
+            </div>
+            <form class="search" action="{{ url_for('index') }}" method="get" role="search">
+              <label class="sr-only" for="search">Search book titles</label>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="m15 15 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <input id="search" name="q" type="search" value="{{ query }}" placeholder="Search titles...">
+              <button type="submit" aria-label="Search">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </form>
+          </div>
+
+          {% if query %}
+            <p class="search-results">{{ books|length }} result{{ '' if books|length == 1 else 's' }} for <strong>{{ query }}</strong> <span aria-hidden="true">&middot;</span> <a href="{{ url_for('index') }}">Clear search</a></p>
+          {% endif %}
+
+          {% if books %}
+            <ul class="book-grid">
+              {% for book in books %}
+                <li class="book-card">
+                  <div class="book-cover book-cover--{{ loop.index0 % 4 }}" aria-hidden="true">
+                    <div class="cover-top"><span>THE BOOK COLLECTION</span><span>{{ "%02d"|format(loop.index) }}</span></div>
+                    <div class="cover-motif"><span></span><span></span><span></span></div>
+                    <div class="cover-copy"><span>A BOOK BY {{ book.author }}</span><strong>{{ book.title }}</strong></div>
+                  </div>
+                  <div class="book-details">
+                    <div class="book-actions">
+                      <form action="{{ url_for('manage_books') }}" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="action" value="toggle">
+                        <input type="hidden" name="book_id" value="{{ book.id }}">
+                        <input type="hidden" name="title" value="{{ book.title }}">
+                        <input type="hidden" name="read" value="{{ '0' if book.read else '1' }}">
+                        <button class="status {{ 'status--read' if book.read else 'status--unread' }}" type="submit" aria-label="{{ 'Mark ' ~ book.title ~ ' as to read' if book.read else 'Mark ' ~ book.title ~ ' as read' }}">
+                          <span aria-hidden="true">{% if book.read %}&#10003;{% else %}&#9675;{% endif %}</span>{{ 'Read' if book.read else 'To read' }}
+                        </button>
+                      </form>
+                      <form action="{{ url_for('manage_books') }}" method="post" data-confirm="Remove this book from your collection?">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="action" value="remove">
+                        <input type="hidden" name="book_id" value="{{ book.id }}">
+                        <input type="hidden" name="title" value="{{ book.title }}">
+                        <button class="remove-button" type="submit" aria-label="Remove {{ book.title }}" title="Remove book">
+                          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2m-8 0 .7 11h8.6L17 7M10 10v5m4-5v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                      </form>
+                    </div>
+                    <h3>{{ book.title }}</h3>
+                    <p class="book-author">{{ book.author }}</p>
+                    <div class="book-footer"><span>FIRST PUBLISHED</span><strong>{{ book.year }}</strong></div>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <div class="empty-state">
+              <span class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M5 5.5h11.5A2.5 2.5 0 0 1 19 8v11H7.5A2.5 2.5 0 0 1 5 16.5v-11ZM5 16.5A2.5 2.5 0 0 1 7.5 14H19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              {% if query %}
+                <h3>No books found</h3>
+                <p>Try another title or <a href="{{ url_for('index') }}">clear your search</a>.</p>
+              {% else %}
+                <h3>Your next chapter starts here</h3>
+                <p>Add a book to start your collection.</p>
+              {% endif %}
+            </div>
+          {% endif %}
+        </section>
+      </main>
+      <footer class="workspace-footer"><span>BookApp</span><span>MADE FOR THE STORIES YOU KEEP</span></footer>
+    </div>
+  </div>
+</body>
+</html>

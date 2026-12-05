@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Collection error | BookApp</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="error-page">
+  <main class="error-card">
+    <p class="section-eyebrow">BOOKAPP</p>
+    <h1>We could not open or save your collection.</h1>
+    <p>Check the data file and try again. Details are available in the terminal.</p>
+    <a class="button button-primary" href="{{ url_for('index') }}">Try again</a>
+  </main>
+</body>
+</html>

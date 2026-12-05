@@ -11,7 +11,7 @@ This repository provides the following Git tags:
 |---|---|
 | `m1-start` | Initial app: validation, case-sensitive search, and remove-message defects |
 | `m2-start` | Module 1 validation fix; search and remove defects remain |
-| `m3-start` | Search fixed, tests expanded, and command dispatch refactored |
+| `m3-start` | Search fixed, tests expanded, and book action dispatch refactored |
 | `m4-start` | Same app as Module 3; ready for the issue and pull request |
 | `m4-finish` | Example fix and regression test for the missing-title issue |
 
@@ -26,9 +26,14 @@ source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -e '.[test]'
 python -m pytest
+WORK_DIR="$(mktemp -d)"
+cp data.json "$WORK_DIR/books.json"
+BOOKAPP_DATA="$WORK_DIR/books.json" python book_app.py
 ```
 
-Use a new branch name and directory for each worktree.
+Open `http://127.0.0.1:8000` in a browser. Use another terminal in the
+worktree for Copilot CLI and tests. Use a new branch name, directory, and data
+copy for each worktree.
 
 ## Module 1: review and critique
 
@@ -44,22 +49,16 @@ finding will appear. The main agent or a human decides how to respond.
 
 ## Module 2: debug, test, refactor
 
-From `m2-start`, run:
+From `m2-start`, search for `Northbound` in the web app, then search for
+`northbound`. The first search returns two books; the lowercase search returns
+none. Ask Copilot to trace `@book_app.py` into `@books.py` and fix the
+case-sensitive comparison. Verify both searches again in the browser.
 
-```shell
-python book_app.py search Northbound
-python book_app.py search northbound
-```
-
-The first search returns two books; the lowercase search returns none. Ask
-Copilot to trace `@book_app.py` into `@books.py` and fix the case-sensitive
-comparison. Verify both commands again.
-
-Generate pytest tests for the fix and for command dispatch in `book_app.py`.
-Include matching and nonmatching searches, empty collections, corrupt data,
-and command error handling. Run the tests before replacing the `if`/`elif`
-command selection with a dispatch table. Run them again after the refactor.
-Stop and investigate any failure.
+Generate pytest tests for the fix and for book action handling in
+`book_app.py`. Include matching and nonmatching searches, empty collections,
+corrupt data, and action error handling. Run the tests before replacing the
+`if`/`elif` action selection with a dispatch table. Run them again after the
+refactor. Stop and investigate any failure.
 
 ## Module 3: team standards and security
 
@@ -83,14 +82,17 @@ files or commit it as application code. It contains no credentials.
 
 ## Module 4: issue and PR
 
-From `m4-start`, the `remove` command reports success even for a missing title.
-Find a matching issue or create one from `remove-issue.md` in your repository,
-then use its actual number. A fork does not copy issues, so enable issues on
-your fork if you want to practice in your own repository.
+From `m4-start`, open the collection in two browser tabs. Remove the same book
+in the first tab, then remove it from the still-open second tab. The app
+reports success again even though the book is no longer there. Find a matching
+issue or create one from `remove-issue.md` in your repository, then use its
+actual number. A fork does not copy issues, so enable issues on your fork if
+you want to practice in your own repository.
 
 Ask Copilot to inspect the issue, fix the behavior, and add tests for found and
-missing titles. Run pytest and `/review`. Ask for a conventional commit message,
-inspect the resulting diff, and commit only the intended files.
+missing titles. The app should show a clear message when the book is missing
+instead of reporting success. Run pytest and `/review`. Ask for a conventional
+commit message, inspect the resulting diff, and commit only the intended files.
 
 Use a branch in your source repository and `/pr create` or ask Copilot
 to open a PR. Include `Closes #<actual-number>` after confirming the number.

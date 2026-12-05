@@ -3,7 +3,8 @@
 import json
 import os
 import tempfile
-from dataclasses import asdict, dataclass
+import uuid
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import List
 
@@ -14,6 +15,7 @@ class Book:
     author: str
     year: int
     read: bool = False
+    id: str = field(default_factory=lambda: uuid.uuid4().hex)
 
 
 class CollectionError(Exception):
@@ -33,7 +35,23 @@ class BookCollection:
                 data = json.load(file)
             if not isinstance(data, list):
                 raise ValueError("the top-level value must be a list")
-            return [Book(**item) for item in data]
+            books = []
+            for index, item in enumerate(data):
+                if not isinstance(item, dict):
+                    raise ValueError("each book must be an object")
+                if "id" not in item:
+                    # Keep IDs stable for older data until the next save.
+                    item = dict(item)
+                    contents = json.dumps(item, sort_keys=True, separators=(",", ":"))
+                    item["id"] = uuid.uuid5(uuid.NAMESPACE_OID, f"{index}:{contents}").hex
+                books.append(Book(**item))
+            if any(not isinstance(book.id, str) or not book.id for book in books):
+                raise ValueError("each book must have a valid ID")
+            if len({book.id for book in books}) != len(books):
+                raise ValueError("book IDs must be unique")
+            if any(not isinstance(book.read, bool) for book in books):
+                raise ValueError("the read status must be true or false")
+            return books
         except (OSError, ValueError, TypeError) as exc:
             raise CollectionError(f"Cannot read {self.path}: {exc}") from exc
 
@@ -67,9 +85,19 @@ class BookCollection:
         self.books = updated
         return book
 
-    def remove(self, title: str) -> bool:
+    def set_read(self, book_id: str, read: bool) -> bool:
         for index, book in enumerate(self.books):
-            if book.title.casefold() == title.strip().casefold():
+            if book.id == book_id:
+                updated = list(self.books)
+                updated[index] = replace(book, read=read)
+                self._save(updated)
+                self.books = updated
+                return True
+        return False
+
+    def remove(self, book_id: str) -> bool:
+        for index, book in enumerate(self.books):
+            if book.id == book_id:
                 updated = self.books[:index] + self.books[index + 1:]
                 self._save(updated)
                 self.books = updated

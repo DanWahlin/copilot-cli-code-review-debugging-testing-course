@@ -1,114 +1,115 @@
-"""A small terminal app for managing a book collection."""
+"""A local web app for managing a book collection."""
 
-import argparse
 import os
-import sys
+import secrets
+from datetime import date
 from pathlib import Path
 
-from rich import box
-from rich.console import Console
-from rich.panel import Panel
-from rich.table import Table
-from rich.text import Text
+from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
 
 from books import BookCollection, CollectionError
 
 
 ROOT = Path(__file__).resolve().parent
-console = Console()
-error_console = Console(stderr=True)
 
 
-def create_parser():
-    parser = argparse.ArgumentParser(
-        prog="BookApp",
-        description="A clear view of your reading list.",
-        epilog="Use a command followed by --help for its options.",
-    )
-    parser.add_argument(
-        "--data",
-        type=Path,
-        default=Path(os.environ.get("BOOKAPP_DATA", ROOT / "data.json")),
-        help="collection JSON file (default: bundled sample data)",
-    )
-    commands = parser.add_subparsers(dest="command")
-    commands.add_parser("list", help="show the collection")
-    search = commands.add_parser("search", help="search book titles")
-    search.add_argument("query", help="title or part of a title")
-    add = commands.add_parser("add", help="add a book")
-    add.add_argument("title")
-    add.add_argument("author")
-    add.add_argument("year", type=int)
-    remove = commands.add_parser("remove", help="remove a book by title")
-    remove.add_argument("title")
-    return parser
-
-
-def show_welcome():
-    console.print(
-        Panel(
-            "[bold]Your reading list, in one place.[/bold]\n"
-            "[dim]Browse your collection or search for a title.[/dim]",
-            title="[bold cyan]BookApp[/bold cyan]",
-            subtitle="[dim]A book collection for the terminal[/dim]",
-            border_style="cyan",
-            padding=(1, 2),
-        )
-    )
-    commands = Table(box=None, show_header=False, padding=(0, 3))
-    commands.add_column(style="bold cyan")
-    commands.add_column()
-    commands.add_row("list", "Show your collection")
-    commands.add_row('search "title"', "Find a book by title")
-    commands.add_row('add "title" "author" year', "Add a book")
-    commands.add_row('remove "title"', "Remove a book")
-    console.print(commands)
-    console.print("\n[dim]Run python book_app.py --help for options.[/dim]")
-
-
-def show_books(books, title):
-    if not books:
-        console.print(Panel("No books found.", title=title, border_style="yellow"))
-        return
-    table = Table(title=title, box=box.SIMPLE_HEAVY, header_style="bold cyan")
-    table.add_column("Title", style="bold")
-    table.add_column("Author")
-    table.add_column("Year", justify="right")
-    table.add_column("Status")
-    for book in books:
-        table.add_row(
-            Text(book.title),
-            Text(book.author),
-            str(book.year),
-            "Read" if book.read else "To read",
-        )
-    console.print(table)
-    console.print(f"[dim]{len(books)} book(s)[/dim]")
-
-
-def main(argv=None):
-    parser = create_parser()
-    args = parser.parse_args(argv)
-    if args.command is None:
-        show_welcome()
-        return 0
+def add_book(collection):
     try:
-        collection = BookCollection(args.data)
-        if args.command == "list":
-            show_books(collection.list_books(), "Your collection")
-        elif args.command == "search":
-            show_books(collection.search(args.query), "Search results")
-        elif args.command == "add":
-            book = collection.add(args.title, args.author, args.year)
-            console.print(Text(f"Added: {book.title}", style="green"))
-        elif args.command == "remove":
-            collection.remove(args.title)
-            console.print(Text(f"Removed: {args.title}", style="green"))
-        return 0
-    except CollectionError as exc:
-        error_console.print(Text(f"Collection error: {exc}", style="bold red"))
-        return 1
+        year = int(request.form.get("year", ""))
+    except ValueError:
+        flash("Enter a valid publication year.", "error")
+        return
+
+    book = collection.add(
+        request.form.get("title", ""),
+        request.form.get("author", ""),
+        year,
+    )
+    flash(f"{book.title} was added to your collection.", "success")
+
+
+def remove_book(collection):
+    title = request.form.get("title", "")
+    collection.remove(request.form.get("book_id", ""))
+    flash(f"{title} was removed from your collection.", "success")
+
+
+def update_reading_status(collection):
+    title = request.form.get("title", "")
+    read = request.form.get("read")
+    if read not in {"0", "1"}:
+        abort(400, "Invalid reading status.")
+    if collection.set_read(request.form.get("book_id", ""), read == "1"):
+        flash(f"Reading status updated for {title}.", "success")
+    else:
+        flash("That book is no longer in your collection.", "error")
+
+
+def create_app(config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(
+        SECRET_KEY=secrets.token_hex(32),
+        DATA_FILE=Path(os.environ.get("BOOKAPP_DATA", ROOT / "data.json")),
+        SESSION_COOKIE_SAMESITE="Lax",
+    )
+    if config is not None:
+        app.config.update(config)
+
+    @app.get("/")
+    def index():
+        collection = BookCollection(app.config["DATA_FILE"])
+        all_books = collection.list_books()
+        query = request.args.get("q", "").strip()
+        books = collection.search(query) if query else all_books
+        read_count = sum(book.read for book in all_books)
+        if "csrf_token" not in session:
+            session["csrf_token"] = secrets.token_urlsafe(32)
+        return render_template(
+            "index.html",
+            books=books,
+            query=query,
+            total_count=len(all_books),
+            read_count=read_count,
+            unread_count=len(all_books) - read_count,
+            current_year=date.today().year,
+            csrf_token=session["csrf_token"],
+        )
+
+    @app.post("/books")
+    def manage_books():
+        expected = session.get("csrf_token")
+        supplied = request.form.get("csrf_token", "")
+        if (
+            not isinstance(expected, str)
+            or not expected
+            or not expected.isascii()
+            or not supplied.isascii()
+            or not secrets.compare_digest(expected, supplied)
+        ):
+            abort(400, "Invalid form submission. Refresh the page and try again.")
+
+        collection = BookCollection(app.config["DATA_FILE"])
+        action = request.form.get("action")
+        if action == "add":
+            add_book(collection)
+        elif action == "remove":
+            remove_book(collection)
+        elif action == "toggle":
+            update_reading_status(collection)
+        else:
+            abort(400, "Unknown book action.")
+        return redirect(url_for("index"), code=303)
+
+    @app.errorhandler(CollectionError)
+    def collection_error(error):
+        app.logger.error("Collection error: %s", error)
+        return render_template("error.html"), 500
+
+    return app
+
+
+app = create_app()
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    app.run(host="127.0.0.1", port=8000, debug=False)

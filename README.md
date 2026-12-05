@@ -1,12 +1,12 @@
 # BookApp: Copilot CLI course app
 
-BookApp is a Python terminal app for the course **GitHub Copilot CLI: Code
-Review, Debugging, and Testing**. Use it to practice reviewing changes, tracing
-bugs, writing tests, and working with issues and pull requests. The app stores
-a book collection in JSON and uses fictional titles and authors.
+BookApp is a Python web app for the course **GitHub Copilot CLI: Code Review,
+Debugging, and Testing**. Use it to practice reviewing changes, tracing bugs,
+writing tests, and working with issues and pull requests. The app stores a book
+collection in JSON and uses fictional titles and authors.
 
 > **Training project:** The starting version contains deliberate defects.
-> Use it for the exercises, not for production.
+> Run it locally for the exercises, not in production.
 
 ## Get started
 
@@ -21,39 +21,46 @@ source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -e '.[test]'
 python book_app.py
-python book_app.py list
-python book_app.py search Northbound
-python -m pytest
 ```
 
-On Windows, activate the environment with `.venv\Scripts\activate`.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in a browser. Stop the
+server with Ctrl+C. On Windows, activate the environment with
+`.venv\Scripts\activate`.
 
-The app reads and writes `data.json` by default. To preserve the sample data,
-copy it to another path and pass `--data` **before** the command:
+The app reads and writes `data.json` by default. To keep the sample data
+unchanged, start it with a copy outside the repository:
 
 ```shell
 WORK_DIR="$(mktemp -d)"
 cp data.json "$WORK_DIR/books.json"
-python book_app.py --data "$WORK_DIR/books.json" add "A Sample Title" "A Sample Author" 2025
-python book_app.py --data "$WORK_DIR/books.json" list
+BOOKAPP_DATA="$WORK_DIR/books.json" python book_app.py
 ```
 
-You can also set `BOOKAPP_DATA` to a data file. If the file does not exist,
-the collection starts empty. Invalid JSON and file access errors are reported.
-The exercises and recording instructions are in
+On Windows PowerShell, use:
+
+```powershell
+Copy-Item data.json "$env:TEMP\bookapp-data.json"
+$env:BOOKAPP_DATA = "$env:TEMP\bookapp-data.json"
+python book_app.py
+```
+
+If the data file does not exist, the collection starts empty. Invalid JSON and
+file access errors are reported. When the collection is saved, the app adds
+IDs to older records that do not have them. The app creates a new session key
+each time it starts.
+
+In another terminal, activate the same virtual environment and run the tests
+from the repository:
+
+```shell
+python -m pytest
+```
+
+## Use the app
+
+Search book titles, add a book, change its reading status, or remove it from the
+collection. The exercises and recording instructions are in
 [`exercises/instructor-guide.md`](exercises/instructor-guide.md).
-
-## Commands
-
-| Command | Purpose |
-|---|---|
-| `python book_app.py` | Show the welcome screen |
-| `python book_app.py list` | List the collection |
-| `python book_app.py search "title"` | Search book titles |
-| `python book_app.py add "title" "author" year` | Add a book |
-| `python book_app.py remove "title"` | Remove an exact title |
-
-Run `python book_app.py --help` or append `--help` to a command for details.
 
 ## Team customizations
 

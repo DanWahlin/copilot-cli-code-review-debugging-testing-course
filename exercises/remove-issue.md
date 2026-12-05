@@ -2,19 +2,20 @@
 
 ## Problem
 
-When I run `remove` with a title that is not in the collection, the app says
-that it removed the book. This is misleading.
+The app says it removed a book even when the book is no longer in the
+collection. This is misleading.
 
 ## Reproduce
 
-```shell
-python book_app.py remove "A Title That Is Not In The Collection"
-```
+1. Open the collection in two browser tabs.
+2. Remove a book in the first tab.
+3. Without refreshing the second tab, remove the same book there.
 
-The app reports success even though the collection did not change.
+The app reports success in the second tab even though the collection did not
+change.
 
 ## Expected behavior
 
-Report that the title was not found and return a nonzero exit status. Keep the
-current behavior for a successful removal. Add regression tests for both paths
-and confirm that existing tests pass.
+Show a clear message that the book was not found instead of reporting success.
+Keep the current behavior for a successful removal. Add regression tests for
+both paths and confirm that existing tests pass.
