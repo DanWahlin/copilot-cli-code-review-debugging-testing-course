@@ -5,6 +5,7 @@ import os
 import tempfile
 import uuid
 from dataclasses import asdict, dataclass, field, replace
+from datetime import date
 from pathlib import Path
 from typing import List
 
@@ -20,6 +21,10 @@ class Book:
 
 class CollectionError(Exception):
     """The collection could not be read or saved."""
+
+
+class InvalidBookError(ValueError):
+    """A book does not meet the collection's input rules."""
 
 
 class BookCollection:
@@ -79,6 +84,14 @@ class BookCollection:
         return [book for book in self.books if query in book.title]
 
     def add(self, title: str, author: str, year: int) -> Book:
+        if not isinstance(title, str) or not isinstance(author, str):
+            raise InvalidBookError("Title and author must be text.")
+        if not title.strip() or not author.strip():
+            raise InvalidBookError("Title and author must not be blank.")
+        if type(year) is not int:
+            raise InvalidBookError("Year must be an integer.")
+        if year < 1 or year > date.today().year:
+            raise InvalidBookError("Year must be between 1 and the current year.")
         book = Book(title=title.strip(), author=author.strip(), year=year)
         updated = [*self.books, book]
         self._save(updated)

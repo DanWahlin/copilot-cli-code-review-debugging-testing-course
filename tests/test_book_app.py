@@ -62,6 +62,14 @@ def test_invalid_year_reports_error_without_saving(library):
     assert path.read_text(encoding="utf-8") == original
 
 
+def test_blank_book_is_reported_without_saving(library):
+    client, path = library
+    original = path.read_text(encoding="utf-8")
+    response = submit(client, action="add", title=" ", author="A Writer", year="2021")
+    assert b"Title and author must not be blank." in response.data
+    assert path.read_text(encoding="utf-8") == original
+
+
 def test_remove_book_updates_collection(library):
     client, path = library
     book_id = BookCollection(path).list_books()[0].id
