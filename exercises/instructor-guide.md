@@ -92,10 +92,11 @@ files or commit it as application code. It contains no credentials.
 
 From `m4-start`, open the collection in two browser tabs. Remove the same book
 in the first tab, then remove it from the still-open second tab. The app
-reports success again even though the book is no longer there. Find a matching
-issue or create one from `remove-issue.md` in your repository, then use its
-actual number. A fork does not copy issues, so enable issues on your fork if
-you want to practice in your own repository.
+reports success again even though the book is no longer there. Ask Copilot CLI
+to create a GitHub issue for this bug (`remove-issue.md` is a sample issue
+text). Read the issue title and text before you approve the action, then use
+the actual issue number. A fork does not copy issues, so enable issues on your
+fork if you want to practice in your own repository.
 
 Ask Copilot to inspect the issue, fix the behavior, and add tests for found and
 missing titles. The app should show a clear message when the book is missing
